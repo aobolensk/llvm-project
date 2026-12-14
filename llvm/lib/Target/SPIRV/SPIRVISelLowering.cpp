@@ -392,8 +392,7 @@ const Function *validateFunCall(const SPIRVSubtarget &STI,
                                 MachineInstr &FunCall) {
   const GlobalValue *GV = FunCall.getOperand(2).getGlobal();
   const Function *F = dyn_cast<Function>(GV);
-  MachineInstr *FunDef =
-      const_cast<MachineInstr *>(GR.getFunctionDefinition(F));
+  MachineInstr *FunDef = GR.getFunctionDefinition(F);
   if (!FunDef)
     return F;
   MachineRegisterInfo *DefMRI = &FunDef->getParent()->getParent()->getRegInfo();

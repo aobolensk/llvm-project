@@ -333,7 +333,14 @@ MachineBasicBlock::iterator getOpVariableMBBIt(MachineFunction &MF) {
       return false;
     }
   };
+  SPIRVGlobalRegistry *GR =
+      MF.getSubtarget<SPIRVSubtarget>().getSPIRVGlobalRegistry();
   MachineBasicBlock::iterator VarPos = MBB.SkipPHIsAndLabels(MBB.begin());
+  if (MachineInstr *FunDef = GR->getFunctionDefinition(&MF.getFunction())) {
+    assert(FunDef->getParent() == &MBB &&
+           "OpFunction must be in the entry block");
+    VarPos = FunDef->getIterator();
+  }
   while (VarPos != MBB.end() && VarPos->getOpcode() != SPIRV::OpFunction)
     ++VarPos;
   // Advance past the preamble.

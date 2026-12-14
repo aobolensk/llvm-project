@@ -43,7 +43,7 @@ class SPIRVGlobalRegistry : public SPIRVIRMapping {
   DenseMap<SPIRVTypeInst, const Type *> SPIRVToLLVMType;
 
   // map a Function to its definition (as a machine instruction operand)
-  DenseMap<const Function *, const MachineOperand *> FunctionToInstr;
+  DenseMap<const Function *, MachineOperand *> FunctionToInstr;
   DenseMap<const MachineInstr *, const Function *> FunctionToInstrRev;
   // map function pointer (as a machine instruction operand) to the used
   // Function
@@ -269,7 +269,7 @@ public:
 
   // Map a Function to a machine instruction that represents the function
   // definition.
-  const MachineInstr *getFunctionDefinition(const Function *F) {
+  MachineInstr *getFunctionDefinition(const Function *F) {
     if (!F)
       return nullptr;
     auto MOIt = FunctionToInstr.find(F);
@@ -292,7 +292,7 @@ public:
   }
 
   // map a Function to its definition (as a machine instruction)
-  void recordFunctionDefinition(const Function *F, const MachineOperand *MO) {
+  void recordFunctionDefinition(const Function *F, MachineOperand *MO) {
     FunctionToInstr[F] = MO;
     FunctionToInstrRev[MO->getParent()] = F;
   }
