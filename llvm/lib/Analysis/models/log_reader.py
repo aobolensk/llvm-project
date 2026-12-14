@@ -85,16 +85,11 @@ def read_header(f: io.BufferedReader):
 
 
 def read_one_observation(
-    context: Optional[str],
-    event_str: str,
+    event: dict,
     f: io.BufferedReader,
     tensor_specs: List[TensorSpec],
     score_spec: Optional[TensorSpec],
 ):
-    event = json.loads(event_str)
-    if "context" in event:
-        context = event["context"]
-        event = json.loads(f.readline())
     observation_id = int(event["observation"])
     features = []
     for ts in tensor_specs:
@@ -106,7 +101,7 @@ def read_one_observation(
         assert int(score_header["outcome"]) == observation_id
         score = read_tensor(f, score_spec)
         f.readline()
-    return context, observation_id, features, score
+    return observation_id, features, score
 
 
 def read_stream(fname: str):
@@ -117,8 +112,12 @@ def read_stream(fname: str):
             event_str = f.readline()
             if not event_str:
                 break
-            context, observation_id, features, score = read_one_observation(
-                context, event_str, f, tensor_specs, score_spec
+            event = json.loads(event_str)
+            if "context" in event:
+                context = event["context"]
+                continue
+            observation_id, features, score = read_one_observation(
+                event, f, tensor_specs, score_spec
             )
             yield context, observation_id, features, score
 

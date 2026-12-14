@@ -14,6 +14,7 @@ test/CodeGen/MLRegAlloc/interactive-mode.ll
 import ctypes
 import log_reader
 import io
+import json
 import math
 import os
 import subprocess
@@ -70,21 +71,16 @@ def run_interactive(
             with io.BufferedReader(io.FileIO(from_compiler, "rb")) as fc:
                 tensor_specs, _, advice_spec = log_reader.read_header(fc)
                 context = None
-                while compiler_proc.poll() is None:
-                    next_event = fc.readline()
-                    if not next_event:
-                        break
-                    (
-                        last_context,
-                        observation_id,
-                        features,
-                        _,
-                    ) = log_reader.read_one_observation(
-                        context, next_event, fc, tensor_specs, None
+                for next_event in fc:
+                    event = json.loads(next_event)
+                    if "context" in event:
+                        if event["context"] != context:
+                            context = event["context"]
+                            print(f"context: {context}")
+                        continue
+                    observation_id, features, _ = log_reader.read_one_observation(
+                        event, fc, tensor_specs, None
                     )
-                    if last_context != context:
-                        print(f"context: {last_context}")
-                    context = last_context
                     print(f"observation: {observation_id}")
                     tensor_values = []
                     for fv in features:

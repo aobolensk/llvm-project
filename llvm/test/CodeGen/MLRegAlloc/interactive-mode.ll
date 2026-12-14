@@ -22,6 +22,18 @@
 ; CHECK:      index_to_evict: 9
 ; CHECK-NEXT: index_to_evict: 10
 
+;; A context without observations must not break the host.
+; RUN: cat %s %S/Inputs/two-large-fcts.ll | %python %t.rundir/interactive_main.py %t.chan.empty \
+; RUN:    llc -mtriple=x86_64-linux-unknown -regalloc=greedy -regalloc-enable-advisor=release \
+; RUN:    -regalloc-evict-interactive-channel-base=%t.chan.empty -o /dev/null | FileCheck %s --check-prefix=EMPTY
+; EMPTY:      context: no_evictions
+; EMPTY-NEXT: context: SyFgets
+; EMPTY-NEXT: observation: 0
+
+define i32 @no_evictions(i32 %a) {
+  ret i32 %a
+}
+
 ;; Too wide orders fail before any advice is read, so no host is needed.
 ; RUN: touch %t.narrow.in
 ; RUN: not llc -mtriple=x86_64-linux-unknown -regalloc=greedy -regalloc-enable-advisor=release \
