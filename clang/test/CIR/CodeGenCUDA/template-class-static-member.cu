@@ -11,7 +11,7 @@
 // Negative tests.
 
 // RUN: %clang_cc1 -triple amdgpu-amd-amdhsa -fcuda-is-device \
-// RUN:   -emit-llvm -o - -x hip %s | FileCheck -check-prefix=CIR-DEV-NEG %s
+// RUN:   -emit-cir -o - -x hip %s | FileCheck -check-prefix=CIR-DEV-NEG %s
 
 // LLVM-IR tests
 
@@ -21,9 +21,18 @@
 // RUN: %clang_cc1 -triple x86_64-gnu-linux -std=c++11 \
 // RUN:   -emit-llvm -o - -x hip %s | FileCheck -check-prefix=HOST %s
 
+// RUN: %clang_cc1 -triple amdgpu-amd-amdhsa -fcuda-is-device -fclangir \
+// RUN:   -emit-llvm -o - -x hip %s | FileCheck -check-prefix=DEV %s
+
+// RUN: %clang_cc1 -triple x86_64-gnu-linux -std=c++11 -fclangir \
+// RUN:   -emit-llvm -o - -x hip %s | FileCheck -check-prefix=HOST %s
+
 // Negative tests.
 
 // RUN: %clang_cc1 -triple amdgpu-amd-amdhsa -fcuda-is-device \
+// RUN:   -emit-llvm -o - -x hip %s | FileCheck -check-prefix=DEV-NEG %s
+
+// RUN: %clang_cc1 -triple amdgpu-amd-amdhsa -fcuda-is-device -fclangir \
 // RUN:   -emit-llvm -o - -x hip %s | FileCheck -check-prefix=DEV-NEG %s
 
 #include "Inputs/cuda.h"
